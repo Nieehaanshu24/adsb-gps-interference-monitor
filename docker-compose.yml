@@ -1,0 +1,41 @@
+services:
+  airflow:
+    build:
+      context: .
+      dockerfile: Dockerfile.airflow
+    container_name: adsb_airflow
+    environment:
+      AIRFLOW__CORE__EXECUTOR: SequentialExecutor
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: "false"
+      AIRFLOW__WEBSERVER__SECRET_KEY: adsb-local-dev-secret
+      _AIRFLOW_WWW_USER_USERNAME: ${AIRFLOW_ADMIN_USER:-admin}
+      _AIRFLOW_WWW_USER_PASSWORD: ${AIRFLOW_ADMIN_PASSWORD:-admin}
+      DATA_DIR: /opt/airflow/data
+      DUCKDB_PATH: /opt/airflow/data/adsb.duckdb
+      RETENTION_DAYS: ${RETENTION_DAYS:-7}
+      ADSB_REPO: ${ADSB_REPO:-adsblol/globe_history_2026}
+      PYTHONPATH: /opt/airflow
+    volumes:
+      - ./airflow/dags:/opt/airflow/dags
+      - ./src:/opt/airflow/src
+      - ./dbt_project:/opt/airflow/dbt_project
+      - ./data:/opt/airflow/data
+    ports:
+      - "8080:8080"
+    command: standalone
+
+  dashboard:
+    build:
+      context: .
+      dockerfile: Dockerfile.dashboard
+    container_name: adsb_dashboard
+    environment:
+      DATA_DIR: /app/data
+      DUCKDB_PATH: /app/data/adsb.duckdb
+      PYTHONPATH: /app
+    volumes:
+      - ./data:/app/data:ro
+      - ./dashboard:/app/dashboard
+    ports:
+      - "8501:8501"

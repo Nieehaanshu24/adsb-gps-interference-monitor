@@ -1,0 +1,22 @@
+name: adsb_gps_monitor
+version: "1.0.0"
+config-version: 2
+
+profile: adsb_duckdb
+
+model-paths: ["models"]
+test-paths: ["tests"]
+
+target-path: "target"
+clean-targets:
+  - "target"
+  - "dbt_packages"
+
+models:
+  adsb_gps_monitor:
+    staging:
+      +materialized: view
+      +schema: staging
+    marts:
+      +materialized: table
+      +schema: marts
